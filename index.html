@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online Chess</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css" />
+  <style>
+    #board {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .status {
+      margin-top: 1rem;
+      text-align: center;
+      font-weight: bold;
+    }
+    .controls {
+      text-align: center;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="container-fluid">
+    <ul><li><strong>Chess Game</strong></li></ul>
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Rules</a></li>
+      <li><a href="#" role="button">Play</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <div class="grid">
+      <section>
+        <hgroup>
+          <h2>Play Chess Online</h2>
+          <h3>Simple, clean, and fun</h3>
+        </hgroup>
+        <div id="board"></div>
+        <div class="status" id="status">White to move</div>
+        <div class="controls">
+          <button onclick="resetGame()">Reset Game</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container">
+    <small><a href="#">About</a> • <a href="#">Contact</a></small>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
+  <script>
+    const game = new Chess();
+    let board = null;
+
+    function onDragStart(source, piece) {
+      if (game.game_over()) return false;
+      if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
+          (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
+        return false;
+      }
+    }
+
+    function onDrop(source, target) {
+      let move = game.move({ from: source, to: target, promotion: 'q' });
+      if (move === null) return 'snapback';
+      updateStatus();
+    }
+
+    function onSnapEnd() {
+      board.position(game.fen());
+    }
+
+    function updateStatus() {
+      let status = '';
+
+      if (game.in_checkmate()) {
+        status = 'Game over, ' + (game.turn() === 'w' ? 'Black' : 'White') + ' wins by checkmate!';
+      } else if (game.in_draw()) {
+        status = 'Game over, drawn position';
+      } else {
+        status = (game.turn() === 'w' ? 'White' : 'Black') + ' to move';
+        if (game.in_check()) {
+          status += ', ' + (game.turn() === 'w' ? 'White' : 'Black') + ' is in check!';
+        }
+      }
+
+      document.getElementById('status').textContent = status;
+    }
+
+    function resetGame() {
+      game.reset();
+      board.start();
+      updateStatus();
+    }
+
+    board = Chessboard('board', {
+      draggable: true,
+      position: 'start',
+      onDragStart: onDragStart,
+      onDrop: onDrop,
+      onSnapEnd: onSnapEnd
+    });
+
+    updateStatus();
+  </script>
+</body>
+</html>
